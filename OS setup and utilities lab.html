@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OS setup and utilities lab</title>
+<meta name="claude:search" content="Interactive study app for HNDIT1032 Weeks 10 and 11: installing an operating system and using system utilities. Read eight short topics, then practise with an install-order game, partition builder, file system chooser, boot simulator, defragmenter and tool-matching game, plus flashcards and a quiz. White page with a blue disk-block map that fills as you learn.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<style>
+:root{--blue:#0a4bff;--deep:#0b1f66;--pale:#dbe5ff;--mist:#f2f5ff;--red:#e5261f;--amber:#ffb400;--ink:#0b1020;--soft:#4a5268;--line:#cdd3e2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance}h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.6vw,38px)}h3{font-size:20px}
+p{margin:0 0 12px;max-width:68ch}ul,ol{padding-left:22px;margin:0 0 14px;max-width:68ch}li{margin:4px 0}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;font-weight:600;cursor:pointer}
+button:hover{background:var(--mist)}button.go{background:var(--blue);border-color:var(--blue);color:#fff}button.go:hover{background:var(--deep)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{overflow-x:auto}.soft{color:var(--soft)}
+table{border-collapse:collapse;width:100%;margin:0 0 16px}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+code{overflow-wrap:anywhere;background:var(--mist);padding:1px 5px;border-radius:4px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}td,th{padding-right:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1.5px solid var(--ink)}
+nav .scroll{display:flex;gap:4px}
+nav a{flex:none;padding:15px 12px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--blue);color:var(--blue)}
+</style>
+<nav aria-label="Sections"><div class="wrap scroll">
+<a href="#home">My disk</a><a href="#learn">Learn</a><a href="#labs">Labs</a><a href="#cards">Flashcards</a><a href="#quiz">Quiz</a><a href="#glossary">Glossary</a>
+</div></nav>
+<main>
+<style>
+#home header{padding-block:clamp(24px,4vw,48px) 22px;display:flex;flex-wrap:wrap;gap:16px 48px;align-items:end;justify-content:space-between}
+#home header p{margin:12px 0 0}
+.disk{background:var(--blue);padding-block:clamp(20px,3vw,36px)}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.map button{background:#fff;border:0;border-radius:4px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.map button:hover{background:var(--mist)}
+.bl{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:100%}.bl i{aspect-ratio:1;background:var(--pale);border-radius:1px}.bl .on{background:var(--blue)}.bl .bad{background:var(--red)}
+.key{color:#fff;margin:16px 0 0;max-width:none}
+.next{padding-block:32px 56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.next p{color:var(--soft);margin:8px 0 14px}
+@media(max-width:820px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}.next{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="home">
+<header class="wrap"><div><h1>Installing an OS and keeping it healthy</h1><p>HNDIT1032 Computer and Network Systems, Weeks 10 and 11. Pick a partition below and fill the disk.</p></div>
+<div class="row"><button class="go" data-a="resume" id="resume">Start learning</button><button data-a="quizgo" id="quizgo">Take the quiz</button></div></header>
+<div class="disk"><div class="wrap"><div class="map" id="map"></div><p class="key" id="key"></p></div></div>
+<div class="wrap next">
+<div><h3>Read a topic</h3><p>Eight short lessons. Marking one as learned fills half of its blocks.</p><button data-a="to" data-to="learn">Open lessons</button></div>
+<div><h3>Try it yourself</h3><p>Partition a drive, break a boot sequence and defragment a disk with nothing at risk.</p><button data-a="to" data-to="labs">Open labs</button></div>
+<div><h3>Prove it</h3><p>Correct quiz answers fill the other half. Wrong ones turn red until you fix them.</p><button data-a="to" data-to="quiz">Open quiz</button></div>
+</div></section>
+
+<style>
+.pane{padding-block:clamp(24px,4vw,44px) 72px}
+.two{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;margin-top:24px;align-items:start}
+.side{display:grid;gap:4px;position:sticky;top:76px}
+.side button{border:0;border-radius:4px;text-align:left;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.side button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lesson h3{margin:26px 0 8px}.lesson h2{margin-bottom:14px}
+.plus{background:var(--mist);padding:14px 16px;border-radius:6px;max-width:72ch;margin:16px 0}
+.plus p:last-child{margin:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:20px}.side{position:static;display:flex;overflow-x:auto;padding:4px}.side button{flex:none;border:1.5px solid var(--line)}}
+</style>
+<section id="learn" class="wrap pane" hidden><h1>Learn</h1><div class="two"><div class="side" id="tlist"></div><article class="lesson" id="lesson"></article></div></section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 28px}
+.lab h2{margin-bottom:8px}
+.msg{min-height:52px;padding:12px 14px;border-radius:6px;background:var(--mist);margin:14px 0;max-width:none}
+.msg.ok{background:var(--blue);color:#fff}.msg.no{background:#ffe4e2}
+.slots{list-style:none;padding:0;display:grid;gap:6px;max-width:560px}.slots li{border:1.5px dashed var(--line);border-radius:6px;padding:10px 14px;margin:0;min-height:46px}.slots .f{border:0;background:var(--pale);font-weight:600}
+.bar{display:flex;gap:4px;height:150px;background:var(--ink);padding:8px;border-radius:8px;margin:16px 0}
+.part{flex:1 1 0;min-width:44px;background:var(--pale);border-radius:4px;padding:8px;overflow:hidden;font-size:14px;line-height:1.35;min-height:0;border:0;text-align:left;font-weight:500}
+.part b{display:block}.part.act{background:var(--blue);color:#fff}.part.sel{outline:4px solid var(--amber);outline-offset:-4px}.part.free{background:#fff;color:var(--soft)}
+.ext{display:flex;gap:4px;padding:26px 6px 6px;background:var(--amber);position:relative;border-radius:4px;min-width:90px}.ext>span{position:absolute;top:3px;left:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:16px 0}
+label{font-weight:600;display:block}select,input[type=search]{width:100%;min-height:44px;border:1.5px solid var(--ink);border-radius:6px;padding:8px 10px;background:#fff;margin-top:4px;font-weight:400}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px;margin:0}
+.boot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.steps{list-style:none;padding:0;margin:0}.steps li{padding:10px 14px;border-left:5px solid var(--pale);margin:0}.steps .done{border-color:var(--blue)}.steps .now{border-color:var(--amber);background:var(--mist);font-weight:600}.steps .err{border-color:var(--red);background:#ffe4e2;font-weight:600}
+.mon{background:#232838;border-radius:14px;padding:14px 14px 30px;position:relative;margin-bottom:34px}.mon::after{content:"";position:absolute;left:50%;bottom:-24px;width:34%;height:24px;transform:translateX(-50%);background:#3b4257;border-radius:0 0 8px 8px}
+.scr{background:#02060f;color:#e8eeff;font:15px/1.5 ui-monospace,Consolas,monospace;min-height:290px;border-radius:5px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.dg{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin:16px 0}.dg i{aspect-ratio:1;border-radius:1px;background:#edeff5}
+.f1{background:var(--blue)!important}.f2{background:#7fa3ff!important}.f3{background:var(--deep)!important}.f4{background:var(--amber)!important}.ft{background:var(--red)!important}
+.big{font-size:44px;font-weight:800;line-height:1}
+.stat{display:flex;gap:36px;flex-wrap:wrap}.stat div span{display:block;color:var(--soft)}
+.fk{display:flex;flex-wrap:wrap;gap:6px 18px}.fk span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+@media(max-width:820px){.boot{grid-template-columns:minmax(0,1fr)}.dg{grid-template-columns:repeat(20,1fr)}}
+@media(max-width:560px){.bar{flex-direction:column;height:auto}.part,.ext{flex:none!important;min-height:62px}.part{width:100%}.ext{flex-direction:column}}
+</style>
+<section id="labs" class="wrap pane" hidden><h1>Labs</h1><div class="chips" id="labchips"></div><div class="lab" id="lab"></div></section>
+
+<style>
+.card{display:grid;place-items:center;text-align:center;width:100%;min-height:300px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:clamp(24px,4vw,38px);font-weight:800;line-height:1.2;padding:32px;margin:18px 0}
+.card:hover{background:var(--blue)}.card.back{background:var(--pale);color:var(--ink);font-size:clamp(18px,2.4vw,24px);font-weight:500;line-height:1.45}
+.opt{display:grid;gap:10px;margin:18px 0;max-width:760px}.opt button{text-align:left;font-weight:500;padding:12px 16px}
+.opt .right{background:var(--blue);color:#fff;border-color:var(--blue);opacity:1}.opt .wrong{background:#ffe4e2;border-color:var(--red);opacity:1}
+.prog{height:10px;background:var(--pale);border-radius:5px;overflow:hidden;margin:18px 0 24px}.prog i{display:block;height:100%;background:var(--blue)}
+.nar{max-width:900px}
+dl{margin:22px 0;columns:2 340px;column-gap:48px}dl div{break-inside:avoid;padding:11px 0;border-bottom:1px solid var(--line)}dt{font-weight:800}dd{margin:2px 0 0;color:var(--soft)}
+footer{background:var(--deep);color:#fff;padding-block:24px}footer p{max-width:90ch;margin:0}
+</style>
+<section id="cards" class="wrap pane nar" hidden><h1>Flashcards</h1><div id="cardbox"></div></section>
+<section id="quiz" class="wrap pane nar" hidden><h1>Quiz</h1><div id="quizbox"></div></section>
+<section id="glossary" class="wrap pane" hidden><h1>Glossary</h1><label for="gs" style="max-width:420px;margin-top:20px">Search terms<input type="search" id="gs" placeholder="Try NTFS or driver"></label><dl id="gl"></dl></section>
+</main>
+<footer><div class="wrap"><p>Based on the HNDIT1032 Weeks 10 and 11 slides. Blue boxes headed “Beyond the slides” add background or newer information. Progress is saved in this browser only.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const plus=t=>`<div class="plus"><p><b>Beyond the slides</b></p><p>${t}</p></div>`;
+const tab=(h,r)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const T=[
+{n:'Installing an OS',lab:'order',h:`<p>The operating system controls how applications and users share the hardware. It gives the user a convenient interface and makes efficient use of system resources.</p><p><b>Operating system setup</b> is the installation and first boot of the OS. It can run from CD or DVD, a hard drive, or a network server.</p><h3>Seven steps, in order</h3><ol><li>Hard disk partitioning</li><li>Hard disk formatting</li><li>Default settings</li><li>Date and time settings</li><li>Network settings</li><li>Accounts settings</li><li>Reboot the system</li></ol><p>Remember: <b>P</b>lease <b>F</b>ind <b>D</b>ad’s <b>D</b>esktop <b>N</b>ear <b>A</b>unty’s <b>R</b>oom.</p><p>A <b>clean installation</b> treats the disk as brand new, so everything on it is lost. Back up first.</p>`+plus('Most new PCs have no optical drive, so a bootable USB drive has largely replaced the DVD.')},
+{n:'Partitions',lab:'part',h:`<p>A <b>partition</b> is an area of a hard drive that acts as its own logical storage unit. Each one can be formatted to hold files or applications.</p>`+tab(['Type','What it is'],[['Primary','Holds the OS files; usually the first partition'],['Active','The primary partition the PC boots from; only one per disk, usually C:'],['Extended','Uses the remaining free space or takes the place of a primary partition'],['Logical','A drive created inside the extended partition']])+plus('An MBR disk has four partition entries: up to four primaries, or three primaries and one extended. Newer UEFI computers use GPT, which allows up to 128 partitions and needs no extended partition.')},
+{n:'File systems',lab:'fs',h:`<p>Formatting prepares a partition to accept a <b>file system</b>, which controls how files are named, stored and found.</p>`+tab(['','FAT32','NTFS'],[['Security','Low','Permissions and encryption'],['Largest file','4 GB','16 TB'],['Largest volume','32 GB','256 TB'],['Files per volume','4.17 million','4.29 billion']])+`<p><b>exFAT</b> handles files over 4 GB and suits large USB drives and memory cards.</p><h3>Quick or full format</h3><p>Both remove the files. Only a <b>full format</b> scans for bad sectors, which helps to prevent data loss later. The slides require it for all new hard drives.</p>`+plus('The table shows the slide values. Microsoft now lists a much larger theoretical NTFS file size, and 32 GB was a limit of the Windows format tool, not of FAT32 itself.')},
+{n:'Settings and accounts',lab:'',h:`<p>The Windows 7 setup screen offers <b>Install now</b>, <b>What to know before installing Windows</b> and <b>Repair your computer</b>. You then choose the language, formats, keyboard, computer name, password, product key, time and network.</p><h3>Network location</h3>`+tab(['Location','Use it for'],[['Home','Your own trusted network'],['Work','An office or lab'],['Public','Cafés, airports and other shared places']])+`<h3>Accounts</h3><p><b>Authentication</b> checks that users are who they say they are, usually with a username and password.</p>`+tab(['Account','Permissions'],[['Administrator','Can make changes that affect every user'],['Standard','Fewer permissions; best for daily work'],['Guest','Limited; an administrator must turn it on']])+`<p>After the reboot, run Windows Update to get patches and service packs.</p>`+plus('Windows 10 and 11 use two network profiles: Private and Public.')},
+{n:'Drivers and install methods',lab:'',h:`<p>A <b>device driver</b> translates between hardware and the software that uses it. Windows already includes drivers for common devices such as the mouse, keyboard and webcam.</p><p><b>Device Manager</b> lets you update a driver, uninstall a device and scan for hardware changes.</p><h3>Other installation methods</h3>`+tab(['Method','How it works'],[['Network','Setup files come from a server'],['PXE','The network card boots the PC before any OS exists'],['Unattended','An answer file supplies every choice'],['Image-based','One prepared PC is copied to many'],['Remote','A technician installs from another place']])+plus('The slides only name these methods; the explanations are added here. In Device Manager, a yellow triangle marks a device with a problem.')},
+{n:'Boot and recovery',lab:'boot',h:`<ol><li>The PC is powered on and runs <b>POST</b>, the Power On Self Test.</li><li>The <b>BIOS</b> reads its settings from <b>CMOS</b> memory.</li><li>It checks devices in boot priority order.</li><li><b>BOOTMGR</b> runs. If it finds more than one OS, you choose.</li><li>Windows loads, using settings in the Registry.</li></ol><h3>Startup modes</h3>`+tab(['Mode','What it loads'],[['Safe Mode','Basic drivers only'],['Safe Mode with Networking','Basic and network drivers'],['Safe Mode with Command Prompt','Command prompt in place of the GUI'],['Last Known Good','Settings from the last successful start']])+`<h3>Registry and recovery</h3><p>Registry key names begin with <code>HKEY_</code>. The Registry also records where DLL files are located.</p><p><b>System Recovery Options</b> are part of WinRE, which is based on Windows PE. <b>System Image Recovery</b> restores a full backup of the drive.</p>`+plus('Last Known Good belongs to Windows 7 and earlier. Newer PCs use UEFI firmware in place of the traditional BIOS.')},
+{n:'System utilities',lab:'tool',h:tab(['Utility','Problem it solves'],[['Disk Management','Extend, split or letter a drive'],['File management','Organise and find files'],['Antivirus','Prevent, detect and remove viruses'],['Compression','Make files smaller'],['Disk Cleanup','Remove temporary files and free space'],['Defragmenter','Put file pieces together for faster reading'],['Backup and restore','Recover lost data'],['Performance Monitor','See how well the PC is running'],['Event Viewer','See what went wrong and when']])+`<p>A <b>virus</b> is malicious code that infects other files or computers to replicate itself.</p><p>Backups can be manual or automated, and stored on hard drives, DVDs, CDs or online.</p><p>Performance Monitor can combine its information into <b>Data Collector Sets</b>.</p>`+plus('Defragment hard disks only. A solid-state drive has no moving head, so Windows sends it a TRIM command.')},
+{n:'Files and extensions',lab:'',h:tab(['Files','Location'],[['User files, Vista and 7','<code>C:\\Users\\User_name</code>'],['User files, XP','<code>C:\\Documents and Settings\\User_name</code>'],['System files','<code>C:\\Windows\\System32</code>']])+`<h3>Common extensions</h3>`+tab(['Extension','Type'],[['.docx','Word 2007 and later'],['.xlsx','Excel'],['.pptx','PowerPoint'],['.txt','ASCII text only'],['.jpg','Image'],['.zip','Compressed file']])+`<p>Extensions are hidden by default. In Windows 7, open Start > Control Panel > Folder Options > View and clear <b>Hide extensions for known file types</b>.</p>`+plus('Hidden extensions are risky: <code>photo.jpg.exe</code> looks like <code>photo.jpg</code> but is a program.')}];
+// topic, question, correct answer, wrong answers, why
+const Q=[
+[0,'What is the first step of an OS installation?','Partitioning the hard disk',['Formatting the hard disk','Setting up accounts','Rebooting the system'],'A disk must be divided before each part can be formatted.'],
+[0,'Which step comes last?','Rebooting the system',['Network settings','Accounts settings','Date and time settings'],'The reboot starts the newly installed OS.'],
+[0,'What happens to existing data in a clean installation?','It is lost',['It moves to the C: drive','It is compressed into one file','It is backed up automatically'],'A clean installation treats the disk as if it were brand new.'],
+[0,'Which is a main role of an operating system?','Coordinating the use of hardware',['Editing documents and photos','Supplying electrical power','Designing web pages for users'],'The OS coordinates hardware among applications and users.'],
+[1,'How many partitions on a disk can be active?','One',['Two','Three','Four'],'Only one primary partition per disk can be marked active.'],
+[1,'Which partition holds logical drives?','Extended',['Active','Primary','Recovery'],'Logical drives are created inside the extended partition.'],
+[1,'In most cases, which drive is the active partition?','C:',['A:','D:','E:'],'C: usually contains the boot and system files.'],
+[1,'What is a partition?','A logical storage unit on a drive',['A damaged area on a drive','A driver for a storage device','A backup copy of a whole drive'],'Each partition can be formatted to store information.'],
+[2,'Which file system cannot store a 6 GB file?','FAT32',['NTFS','exFAT','They all can'],'FAT32 limits a single file to 4 GB.'],
+[2,'What does a full format do that a quick format does not?','Scans for bad sectors',['Removes the files','Assigns a drive letter','Creates a partition'],'The quick format skips the scan, so it is faster.'],
+[2,'Which file system offers permissions and encryption?','NTFS',['FAT32','FAT16','CDFS'],'NTFS protects files and folders individually.'],
+[2,'What does NTFS stand for?','New Technology File System',['Network Transfer File System','Native Table File Storage','New Text Formatting System'],'It is the file system Windows uses for its system drive.'],
+[3,'What is authentication?','Checking a user’s identity',['Scanning for viruses','Copying the setup files','Giving a drive its letter'],'It happens when a user enters a username and password.'],
+[3,'Which account must an administrator turn on?','Guest',['Standard','Administrator','Every new account'],'Guest accounts are off by default and have limited permissions.'],
+[3,'Which location suits airport Wi-Fi?','Public network',['Home network','Work network','Local server'],'You do not know or trust the other devices there.'],
+[3,'Which choice repairs an existing installation?','Repair your computer',['Install now','What to know before installing','Custom'],'It opens the System Recovery Options.'],
+[4,'What does a device driver do?','Translates between hardware and software',['Cleans temporary files from the disk','Stores user names and passwords','Splits a disk into several partitions'],'Software sends requests through the driver to the device.'],
+[4,'Where do you update a driver?','Device Manager',['Event Viewer','Disk Cleanup','Folder Options'],'Right-click the device and choose Update driver.'],
+[4,'Which installation needs no one to answer questions?','Unattended',['Custom','Upgrade','Manual'],'An answer file supplies every choice.'],
+[4,'A PC has an empty disk and no USB or DVD. How can it boot?','PXE over the network',['From its system image','From the Registry','From the guest account'],'PXE lets the network card start the PC from a server.'],
+[5,'What runs first at power on?','POST',['BOOTMGR','The Registry','The sign-in screen'],'The hardware is tested before anything loads.'],
+[5,'Where are BIOS settings stored?','CMOS memory',['System32','The page file','The extended partition'],'A small battery keeps CMOS settings while the PC is off.'],
+[5,'Windows will not start normally and you must download a driver. Which mode?','Safe Mode with Networking',['Safe Mode','Safe Mode with Command Prompt','Normal mode'],'Only this mode adds network drivers to the basic ones.'],
+[5,'What do Registry key names begin with?','HKEY_',['REG_','WIN_','DLL_'],'For example, HKEY_CURRENT_USER.'],
+[6,'Which utility removes temporary internet files?','Disk Cleanup',['Defragmenter','Performance Monitor','Event Viewer'],'You choose which types of file to delete.'],
+[6,'What does defragmenting do?','Puts file pieces together',['Deletes unneeded files','Encrypts private files','Compresses large files'],'The hard disk can then read each file faster.'],
+[6,'Which tool shows a log of errors and warnings?','Event Viewer',['Disk Management','WinRAR','File Explorer'],'It is useful for troubleshooting many Windows problems.'],
+[6,'What is a virus?','Code that infects files to replicate itself',['A fault on the surface of a disk','A driver that has not been updated','A program that frees up disk space'],'Viruses are one kind of malware.'],
+[7,'Where does Windows 7 keep user files?','C:\\Users\\User_name',['C:\\Windows\\System32','C:\\Documents and Settings','C:\\Program Files'],'Windows XP used Documents and Settings.'],
+[7,'Which folder holds the files that run Windows?','C:\\Windows\\System32',['C:\\Users\\Public','C:\\Program Files','C:\\Temp'],'Do not delete or move files in this folder.'],
+[7,'Which extension is a compressed file?','.zip',['.txt','.jpg','.xlsx'],'WinZip, WinRAR and 7-Zip can all open it.'],
+[7,'Which setting shows file extensions in Windows 7?','Folder Options',['Device Manager','Disk Management','Network settings'],'Clear “Hide extensions for known file types” on the View tab.']];
+const G=[['Active partition','The primary partition the computer boots from. Only one per disk.'],['Administrator account','An account that can make changes affecting all users.'],['Array','A group of disks that work together as one unit.'],['Authentication','Checking that users are who they say they are.'],['Backup','A copy of data kept in another place.'],['Bad sector','A damaged area of a disk that cannot store data reliably.'],['BIOS','Basic Input/Output System. Firmware that starts the computer.'],['BOOTMGR','Windows Boot Manager. Finds and starts the installed OS.'],['Clean installation','An install that treats the disk as brand new and keeps no data.'],['CMOS','Memory that holds the BIOS settings.'],['Compression','Reducing the size of a file.'],['Data Collector Set','A group of performance information gathered by Performance Monitor.'],['Defragmenting','Rearranging file pieces so a hard disk reads them faster.'],['Device driver','A translator between hardware and the software that uses it.'],['DLL','Dynamic Link Library. Shared code that several programs can use.'],['Dual boot','Two operating systems on one computer.'],['Event Viewer','A tool that shows logs of errors, warnings and information.'],['exFAT','A file system for large USB drives and memory cards.'],['Extended partition','A partition that holds logical drives.'],['FAT32','32-bit File Allocation Table. Files are limited to 4 GB.'],['File extension','The ending of a file name that shows its type.'],['Full format','Removes files and scans for bad sectors.'],['Guest account','A limited account that an administrator must turn on.'],['Last Known Good','A startup option using settings from the last successful start.'],['Logical drive','A drive created inside an extended partition.'],['NTFS','New Technology File System. Offers permissions and encryption.'],['Partition','An area of a drive that acts as its own logical storage unit.'],['POST','Power On Self Test. Checks the hardware at power on.'],['PXE','Preboot Execution Environment. Boots a PC over the network.'],['Quick format','Removes files without scanning for bad sectors.'],['Registry','The Windows database of settings. Key names begin with HKEY_.'],['Safe Mode','Starts Windows with basic drivers only.'],['System image','A backup of the full contents of a drive.'],['System32','The folder that holds the files that run Windows.'],['Unattended installation','An install that takes its choices from an answer file.'],['Virus','Malicious code that infects files or computers to replicate itself.'],['WinRE','Windows Recovery Environment. Holds the recovery tools.']];
+const LABS=[['order','Install order'],['part','Partition builder'],['fs','File system chooser'],['boot','Boot simulator'],['frag','Disk care'],['tool','Pick the tool']];
+const demo=()=>({gpt:false,sel:1,id:5,p:[{id:1,t:'p',s:150,f:'NTFS',a:1},{id:2,t:'p',s:100,f:'NTFS'},{id:3,t:'e',s:150},{id:4,t:'l',s:80,f:'FAT32'}]});
+let S={read:{},ans:{},topic:0,lab:'part',disk:demo(),known:{},card:0,run:null};
+const KEY='hndit1032-w1011';
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const paint=(el,h)=>{const f=document.activeElement?.id;el.innerHTML=h;if(f&&el.querySelector('#'+CSS.escape(f)))$(f).focus({preventScroll:true})};
+
+/* home */
+const home=()=>{let on=0;paint($('map'),T.map((t,i)=>{const qs=Q.map((q,k)=>[q,k]).filter(x=>x[0][0]===i),b=[...Array(16).fill(S.read[i]?'on':'')];
+qs.forEach(([,k])=>{for(let j=0;j<4;j++)b.push(S.ans[k]===1?'on':S.ans[k]===0?'bad':'')});on+=b.filter(x=>x==='on').length;
+return`<button id="m${i}" data-a="topic" data-i="${i}"><span>${t.n}</span><span class="bl" aria-hidden="true">${b.map(c=>`<i class="${c}"></i>`).join('')}</span></button>`}).join(''));
+const bad=Object.values(S.ans).filter(x=>x===0).length;
+$('key').textContent=`${Math.round(on/(T.length*32)*100)}% of the disk filled.`+(bad?` ${bad} red ${bad===1?'answer':'answers'} to fix.`:'');
+$('resume').textContent=Object.keys(S.read).length?'Continue learning':'Start learning'};
+
+/* learn */
+const learn=()=>{const i=S.topic,t=T[i];
+paint($('tlist'),T.map((x,k)=>`<button id="t${k}" data-a="topic" data-i="${k}" aria-pressed="${k===i}"><span>${x.n}</span>${S.read[k]?'<span aria-label="learned">✓</span>':''}</button>`).join(''));
+paint($('lesson'),`<h2>${t.n}</h2>${t.h}<div class="row" style="margin-top:24px"><button class="go" id="mark" data-a="mark">${S.read[i]?'Learned: undo':'Mark as learned'}</button>${t.lab?`<button data-a="lab" data-i="${t.lab}">Try the ${LABS.find(l=>l[0]===t.lab)[1].toLowerCase()}</button>`:''}<button data-a="tquiz" data-i="${i}">Quiz this topic</button>${i<T.length-1?`<button data-a="topic" data-i="${i+1}">Next: ${T[i+1].n}</button>`:''}</div>`)};
+
+/* labs */
+const STEPS=['Hard disk partitioning','Hard disk formatting','Default settings','Date and time settings','Network settings','Accounts settings','Reboot the system'];
+const WHY=['Start by dividing the disk into partitions.','A partition needs a file system before files can be copied to it.','With the disk ready, the default options come next.','Next, set the clock.','The network location is chosen before the accounts.','One thing is left before the restart: who will use the PC?','Everything is set, so restart.'];
+let ord={n:0,pool:shuf(STEPS),m:''},undo=[];
+const L={
+order(){const d=ord.n===7;return`<h2>Put the installation in order</h2><p>Tap the steps from first to last.</p><div class="boot"><ol class="slots">${STEPS.map((s,i)=>`<li class="${i<ord.n?'f':''}">${i+1}. ${i<ord.n?s:''}</li>`).join('')}</ol><div><div class="row">${ord.pool.map((s,i)=>`<button id="o${i}" data-a="ord" data-i="${i}" ${STEPS.indexOf(s)<ord.n?'disabled':''}>${s}</button>`).join('')}</div><p class="msg ${d?'ok':ord.bad?'no':''}" role="status">${d?'All seven steps are in order. The new OS is ready to start.':ord.m||'Which step comes first?'}</p><button data-a="ordreset" id="or">Shuffle and restart</button></div></div>`},
+part(){const D=S.disk,top=D.p.filter(x=>x.t!=='l'),lg=D.p.filter(x=>x.t==='l'),e=D.p.find(x=>x.t==='e'),used=top.reduce((a,x)=>a+x.s,0),free=500-used,lf=e?e.s-lg.reduce((a,x)=>a+x.s,0):0,sel=D.p.find(x=>x.id===D.sel);
+let c=67;const let_={};[...D.p.filter(x=>x.t==='p'),...lg].forEach(x=>let_[x.id]=(c>90?'–':String.fromCharCode(c++)+':'));
+const one=x=>`<button id="p${x.id}" class="part ${x.a?'act':''} ${x.id===D.sel?'sel':''}" style="flex-grow:${x.s}" data-a="psel" data-i="${x.id}"><b>${let_[x.id]} ${x.t==='l'?'Logical':'Primary'}</b>${x.s} GB ${x.f}${x.a?'<br>Active':''}</button>`;
+const bar=top.map(x=>x.t==='p'?one(x):`<div class="ext" style="flex:${x.s} 1 0"><span>Extended ${x.s} GB</span>${lg.map(one).join('')}${lf?`<div class="part free" style="flex-grow:${lf}"><b>Free</b>${lf} GB</div>`:''}</div>`).join('')+(free?`<div class="part free" style="flex-grow:${free}"><b>Unallocated</b>${free} GB</div>`:'');
+const boot=D.gpt?D.p.some(x=>x.f==='NTFS'):D.p.some(x=>x.a&&x.f==='NTFS');
+return`<h2>Partition a 500 GB disk</h2><p>Add, resize and format partitions. Tap one to select it. Nothing here touches a real disk.</p><div class="row"><button id="mbr" data-a="gpt" data-i="0" ${D.gpt?'':'class="go"'}>MBR disk</button><button id="gpt" data-a="gpt" data-i="1" ${D.gpt?'class="go"':''}>GPT disk</button></div>
+<div class="bar">${bar}</div>
+<div class="row"><button id="ap" data-a="padd" data-i="p">Add primary</button><button id="ae" data-a="padd" data-i="e" ${D.gpt?'disabled':''}>Add extended</button><button id="al" data-a="padd" data-i="l" ${D.gpt?'disabled':''}>Add logical</button><button id="px" data-a="pdelx" ${e?'':'disabled'}>Delete extended</button><button id="pu" data-a="pundo" ${undo.length?'':'disabled'}>Undo</button><button id="pr" data-a="pclear">Clear disk</button></div>
+<p class="msg ${pm.bad?'no':''}" role="status">${pm.t||(D.gpt?'GPT allows up to 128 partitions, so extended and logical partitions are not needed.':'This MBR disk uses '+top.length+' of its 4 partition entries.')}</p>
+${sel?`<div class="fields"><label for="ps">Size of ${let_[sel.id]} <span id="pso">${sel.s} GB</span><input type="range" id="ps" min="10" max="${sel.s+(sel.t==='l'?lf:free)}" step="10" value="${sel.s}"></label><label for="pf">Format as<select id="pf">${['NTFS','FAT32','exFAT'].map(f=>`<option ${f===sel.f?'selected':''}>${f}</option>`).join('')}</select></label></div><div class="row">${sel.t==='p'&&!D.gpt?`<button id="pa" data-a="pact" ${sel.a?'disabled':''}>Set as active</button>`:''}<button id="pd" data-a="pdel">Delete ${let_[sel.id]}</button></div>`:''}
+<p style="margin-top:18px"><b>${boot?'Windows can be installed on this disk.':D.gpt?'Add an NTFS partition so Windows can be installed.':'Mark one NTFS primary partition as active so Windows can boot.'}</b></p>${D.gpt?'<p class="soft">Windows Setup also creates small EFI system, reserved and recovery partitions, which are left out here.</p>':''}`},
+fs(){const u=fsS,big=u.file>=4;let r,w;
+if(u.os==='win'){r='NTFS';w='Windows system drives use NTFS, which adds permissions and encryption.'}else if(u.perm==='yes'){r='NTFS';w='Only NTFS gives Windows file and folder permissions. Some TVs and cameras cannot read it.'}
+else if(u.os==='pc'){r='NTFS';w='For a disk that stays in a Windows PC, NTFS is the standard choice.'}
+else if(big){r='exFAT';w=`A ${u.file} GB file is too large for FAT32. exFAT handles it and works on most modern devices.`}
+else if(u.size==='big'){r='exFAT';w='The slides give FAT32 a 32 GB volume limit, so exFAT suits a larger portable drive.'}
+else{r='FAT32';w='Every file is under 4 GB and the drive is small, so the most widely supported format works.'}
+const s=(id,l,o)=>`<label for="${id}">${l}<select id="${id}">${o.map(([v,t])=>`<option value="${v}" ${u[id.slice(2)]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+return`<h2>Which file system fits?</h2><p>Change the needs and see how the recommendation moves.</p><div class="fields">${s('f-os','The drive is for',[['usb','Sharing between devices'],['pc','Storage inside a Windows PC'],['win','Installing Windows']])}${s('f-size','Drive size',[['small','32 GB or less'],['big','More than 32 GB']])}${s('f-perm','File permissions needed',[['no','No'],['yes','Yes']])}<label for="f-file">Largest file <span>${u.file} GB</span><input type="range" id="f-file" min="1" max="50" value="${u.file}"></label></div><div class="msg ok" role="status"><div class="big">${r}</div><p style="margin:10px 0 0">${w}</p></div>`},
+boot(){const s=bt,seq=bseq();return`<h2>Boot a computer, then break it</h2><p>Choose a situation and step through what the machine does.</p><div class="fields"><label for="b-f">Situation<select id="b-f">${[['ok','Healthy PC, one OS'],['dual','Two operating systems'],['ram','Faulty memory'],['noos','No OS on any boot device'],['driver','Bad graphics driver']].map(([v,t])=>`<option value="${v}" ${s.f===v?'selected':''}>${t}</option>`).join('')}</select></label><label for="b-m">Startup mode<select id="b-m">${[['n','Start normally'],['s','Safe Mode'],['sn','Safe Mode with Networking'],['sc','Safe Mode with Command Prompt'],['l','Last Known Good Configuration']].map(([v,t])=>`<option value="${v}" ${s.m===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+<div class="row" style="margin-bottom:22px"><button class="go" id="bn" data-a="bnext" ${s.i>=seq.length-1?'disabled':''}>${s.i<0?'Power on':'Next step'}</button><button id="br" data-a="breset">Switch off</button></div>
+<div class="boot"><ol class="steps">${seq.map((x,i)=>`<li class="${i<s.i?'done':i===s.i?(x[3]?'err':'now'):''}">${x[0]}</li>`).join('')}</ol><div><div class="mon"><div class="scr" role="status">${s.i<0?'':seq[s.i][1]}</div></div><p>${s.i<0?'The computer is off.':seq[s.i][2]}</p></div></div>`},
+frag(){const j=jumps();return`<h2>Clean up, then defragment</h2><p>Each square is a block on the disk. Cleanup deletes; defragmenting only moves.</p><div class="row"><button id="hd" data-a="media" data-i="0" ${dk.ssd?'':'class="go"'}>Hard disk</button><button id="sd" data-a="media" data-i="1" ${dk.ssd?'class="go"':''}>Solid-state drive</button></div><div class="dg" aria-label="Disk block map">${dk.b.map(x=>`<i class="${x?'f'+x:''}"></i>`).join('')}</div>
+<div class="fk"><span style="--c:var(--blue)">Photos</span><span style="--c:#7fa3ff">Videos</span><span style="--c:var(--deep)">Windows</span><span style="--c:var(--amber)">Documents</span><span style="--c:var(--red)">Temporary files</span><span style="--c:#dfe3ee">Free</span></div>
+<div class="stat" style="margin:22px 0"><div><b class="big">${j}</b><span>jumps to read every file</span></div><div><b class="big">${Math.round(dk.b.filter(x=>!x).length/dk.b.length*100)}%</b><span>free space</span></div></div>
+<div class="row"><button id="dc" data-a="clean" ${dk.b.includes('t')&&!dk.run?'':'disabled'}>Run Disk Cleanup</button><button class="go" id="dd" data-a="defrag" ${dk.run?'disabled':''}>${dk.ssd?'Optimise':'Defragment'}</button><button id="dm" data-a="mess">Use the disk for a month</button></div><p class="msg" role="status">${dk.m}</p>`},
+tool(){const t=tl;if(t.i>=t.o.length)return`<h2>Pick the right tool</h2><p class="msg ok">You matched ${t.s} of ${t.o.length} on the first try.</p><button class="go" id="tr" data-a="toolreset">Play again</button>`;const x=JOBS[t.o[t.i]];
+return`<h2>Pick the right tool</h2><p>Problem ${t.i+1} of ${t.o.length}</p><p style="font-size:22px;font-weight:600;line-height:1.35">${x[0]}</p><div class="row">${TOOLS.map((n,i)=>`<button id="k${i}" data-a="tool" data-i="${i}" ${t.done?'disabled':''} ${t.done&&i===x[1]?'class="go" style="opacity:1"':''}>${n}</button>`).join('')}</div><p class="msg ${t.done?'ok':t.miss?'no':''}" role="status">${t.done?x[2]:t.miss?'Not that one. '+HINT[t.last]+' Try again.':'Choose one tool.'}</p><button class="go" id="tn" data-a="toolnext" ${t.done?'':'disabled'}>Next problem</button>`}
+};
+let pm={},fsS={os:'usb',size:'big',perm:'no',file:6},bt={f:'ok',m:'n',i:-1};
+const bseq=()=>{const f=bt.f,m=bt.m,s=[['Power on','','Power reaches the motherboard and the BIOS starts.']];
+if(f==='ram'){s.push(['POST','Memory test ......... FAILED\n\n*beep* *beep* *beep*','POST found faulty memory, so the PC stops before any OS loads. Reseat or replace the memory. A startup mode cannot help here.',1]);return s}
+s.push(['POST','Memory test ......... OK\nKeyboard ............ OK\nDrives .............. OK','The Power On Self Test checks the essential hardware.']);
+s.push(['BIOS reads CMOS','Reading CMOS settings\n\nBoot priority\n1  USB drive\n2  Hard disk\n3  Network','The BIOS reads its saved settings, including boot device priority.']);
+if(f==='noos'){s.push(['Find a boot device','USB drive ........... empty\nHard disk ........... no OS\nNetwork ............. no server\n\nNo bootable device found','Every device was tried in order and none holds an OS. Check the boot order, or install an OS.',1]);return s}
+s.push(['Find a boot device','USB drive ........... empty\nHard disk ........... found','The BIOS follows the priority order and uses the first device that can boot.']);
+s.push(['BOOTMGR',f==='dual'?'Windows Boot Manager\n\nChoose an operating system:\n\n> Windows\n  Linux':'Windows Boot Manager\n\nOne operating system found',f==='dual'?'More than one OS is present, so you are prompted to choose.':'Only one OS is present, so no menu is needed.']);
+const D={n:['Loading all drivers','Windows loads every driver and the Registry settings.'],s:['Loading basic drivers only','Safe Mode loads drivers for basic components only.'],sn:['Loading basic drivers\nLoading network drivers','This mode adds network drivers, so you can download a fix.'],sc:['Loading basic drivers\nStarting command prompt','This mode loads the command prompt in place of the GUI.'],l:['Loading settings from the last\nsuccessful start','Windows uses the configuration that worked last time.']}[m];
+if(f==='driver'&&m==='n'){s.push(['Load Windows','Loading all drivers\n\nGraphics driver ..... ERROR\n\nWindows failed to start','The bad driver stops a normal start. Switch off, choose Safe Mode or Last Known Good, and try again.',1]);return s}
+s.push(['Load Windows',D[0],D[1]]);
+s.push(m==='sc'?['Command prompt','C:\\Windows\\System32>','You can now run repair commands.']:['Sign-in',(m[0]==='s'?'Safe Mode\n\n':'')+'User name: student\nPassword:  ********',f==='driver'?(m==='l'?'The earlier working settings are back, so the bad driver is no longer used.':'Windows started without the bad driver. Open Device Manager and roll it back.'):'Authentication checks who you are, and the boot is complete.']);return s};
+const mk=()=>{const a=[...Array(44).fill('1'),...Array(40).fill('2'),...Array(46).fill('3'),...Array(24).fill('4'),...Array(30).fill('t'),...Array(56).fill('')];const c=[];while(a.length)c.push(a.splice(0,3));return shuf(c).flat()};
+let dk={b:mk(),ssd:0,run:0,m:'File pieces are scattered across the disk. Try cleanup first.'};
+const jumps=()=>['1','2','3','4','t'].reduce((n,f)=>{let l=-9;dk.b.forEach((x,i)=>{if(x===f){if(l>=0&&i!==l+1)n++;l=i}});return n},0);
+const TOOLS=['Disk Management','File management','Antivirus','Compression tool','Disk Cleanup','Defragmenter','Backup and restore','Performance Monitor','Event Viewer'];
+const HINT=['Disk Management changes partitions and drive letters.','File management organises and indexes files.','Antivirus deals with malicious code.','Compression makes files smaller.','Disk Cleanup deletes temporary files.','The defragmenter rearranges file pieces.','Backup copies data to another place.','Performance Monitor measures how the PC is running.','Event Viewer shows logs of past events.'];
+const JOBS=[['A 90 MB folder is too large to email.',3,'Compress it into a .zip file.'],['The C: drive is nearly full of browser cache and temporary files.',4,'Disk Cleanup removes them.'],['An old hard disk opens large files slowly because their pieces are scattered.',5,'Defragmenting puts the pieces together.'],['The PC restarted by itself last night. You need to know why.',8,'Its logs show errors with dates and times.'],['You want to split D: into two drives.',0,'Disk Management can split, extend and letter partitions.'],['An email attachment is copying itself into other files.',2,'That is how a virus behaves.'],['You want to be able to recover your final project if the disk fails.',6,'Keep a backup on another drive or online.'],['The PC is slow and you want to measure processor and memory use over time.',7,'It uses performance counters and trace data.'],['Lecture notes are spread everywhere and hard to find.',1,'Organise them into named folders.']];
+let tl={o:shuf(JOBS.map((_,i)=>i)),i:0,s:0};
+const lab=()=>{paint($('labchips'),LABS.map(([k,n])=>`<button id="l-${k}" data-a="lab" data-i="${k}" aria-pressed="${S.lab===k}">${n}</button>`).join(''));paint($('lab'),(L[S.lab]||L.part)())};
+
+/* flashcards */
+let deck=[],flip=false;
+const mkdeck=()=>{deck=G.map((_,i)=>i).filter(i=>!S.known[i])};mkdeck();
+const cards=()=>{const k=Object.keys(S.known).length;if(!deck.length){paint($('cardbox'),`<p class="msg ok">You know all ${G.length} terms.</p><button class="go" id="cr" data-a="cardreset">Start again</button>`);return}
+S.card%=deck.length;const g=G[deck[S.card]];
+paint($('cardbox'),`<p style="margin-top:14px">${k} of ${G.length} known. Tap the card to turn it over.</p><button class="card ${flip?'back':''}" id="cd" data-a="flip">${flip?g[1]:g[0]}</button><div class="row"><button class="go" id="ck" data-a="know">I know it</button><button id="ca" data-a="again">Show me again later</button><button id="cs" data-a="cshuf">Shuffle</button><button id="cr" data-a="cardreset">Reset</button></div>`)};
+
+/* quiz */
+const start=ids=>{S.run={ids:shuf(ids),i:0,ok:0,miss:[],pick:null,opts:null};deal();save();quiz()};
+const deal=()=>{const r=S.run;if(r.i<r.ids.length){const q=Q[r.ids[r.i]];r.opts=shuf([q[2],...q[3]])}r.pick=null};
+const quiz=()=>{const r=S.run,b=$('quizbox');if(!r){const bad=Object.keys(S.ans).filter(k=>S.ans[k]===0);
+paint(b,`<p style="margin:14px 0 22px">${Q.length} questions across eight topics. Each answer is explained.</p><div class="row"><button class="go" id="q10" data-a="q10">10 random questions</button><button id="qa" data-a="qall">All ${Q.length} questions</button>${bad.length?`<button id="qb" data-a="qbad">Fix ${bad.length} wrong ${bad.length===1?'answer':'answers'}</button>`:''}</div><h3 style="margin:34px 0 12px">By topic</h3><div class="row">${T.map((t,i)=>`<button id="qt${i}" data-a="tquiz" data-i="${i}">${t.n}</button>`).join('')}</div>`);return}
+if(r.i>=r.ids.length){const pc=Math.round(r.ok/r.ids.length*100);paint(b,`<div class="msg ok" style="padding:28px;margin-top:22px"><div class="big">${r.ok} of ${r.ids.length}</div><p style="margin:10px 0 0">${pc===100?'Every answer was correct.':pc>=70?'A solid score. Review the ones below.':'Reread the lessons for the questions below, then try again.'}</p></div>${r.miss.map(k=>`<p><b>${Q[k][1]}</b><br>${Q[k][2]}. ${Q[k][4]}</p>`).join('')}<div class="row">${r.miss.length?'<button class="go" id="qm" data-a="qmiss">Retry these</button>':''}<button id="qx" data-a="qexit">Choose another quiz</button></div>`);return}
+const q=Q[r.ids[r.i]],d=r.pick!==null;
+paint(b,`<div class="prog"><i style="width:${r.i/r.ids.length*100}%"></i></div><p class="soft">Question ${r.i+1} of ${r.ids.length}: ${T[q[0]].n}</p><h2 style="font-size:clamp(22px,3vw,30px)">${q[1]}</h2><div class="opt">${r.opts.map((o,i)=>`<button id="a${i}" data-a="ans" data-i="${i}" ${d?'disabled':''} class="${d?(o===q[2]?'right':i===r.pick?'wrong':''):''}">${o}</button>`).join('')}</div><p class="msg" role="status">${d?`<b>${r.opts[r.pick]===q[2]?'Correct.':'The answer is '+q[2]+'.'}</b> ${q[4]}`:'Choose one answer.'}</p><div class="row"><button class="go" id="qn" data-a="qnext" ${d?'':'disabled'}>${r.i===r.ids.length-1?'See my score':'Next question'}</button><button id="qx" data-a="qexit">Leave quiz</button></div>`)};
+const gloss=()=>{const s=$('gs').value.trim().toLowerCase(),r=G.filter(g=>g.join(' ').toLowerCase().includes(s));$('gl').innerHTML=r.map(g=>`<div><dt>${g[0]}</dt><dd>${g[1]}</dd></div>`).join('')||'<div><dd>No term matches. Try a shorter word.</dd></div>'};
+
+const V={home,learn,labs:lab,cards,quiz,glossary:gloss};
+const show=()=>{const v=V[location.hash.slice(1)]?location.hash.slice(1):'home';for(const k in V)$(k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[v]();scrollTo(0,0)};
+const to=v=>{if(location.hash==='#'+v)show();else location.hash=v};
+const hold=()=>{undo.push(JSON.stringify(S.disk));if(undo.length>30)undo.shift();pm={}};
+let timer;
+const A={
+to:(i,b)=>to(b.dataset.to),resume(){const n=T.findIndex((_,k)=>!S.read[k]);S.topic=n<0?0:n;to('learn')},quizgo(){to('quiz')},
+topic(i){S.topic=+i;to('learn')},mark(){if(S.read[S.topic])delete S.read[S.topic];else S.read[S.topic]=1;learn()},
+lab(i){S.lab=i;to('labs')},tquiz(i){S.run=null;start(Q.map((_,k)=>k).filter(k=>Q[k][0]===+i));to('quiz')},
+ord(i){const s=ord.pool[i];if(s===STEPS[ord.n]){ord.n++;ord.bad=0;ord.m=`Correct. ${ord.n} of 7 placed.`}else{ord.bad=1;ord.m='Not yet. '+WHY[ord.n]}lab()},ordreset(){ord={n:0,pool:shuf(STEPS),m:''};lab()},
+gpt(i){if(!!+i===S.disk.gpt)return;hold();S.disk={gpt:!!+i,sel:0,id:1,p:[]};pm={t:'Changing the partition style needs an empty disk, so the layout was cleared. Undo brings it back.'};lab()},
+padd(t){const D=S.disk,top=D.p.filter(x=>x.t!=='l'),e=D.p.find(x=>x.t==='e'),free=t==='l'?(e?e.s-D.p.filter(x=>x.t==='l').reduce((a,x)=>a+x.s,0):0):500-top.reduce((a,x)=>a+x.s,0);let m='';
+if(t==='l'&&!e)m='A logical drive must sit inside an extended partition. Add one first.';else if(t==='e'&&e)m='Only one extended partition is allowed per disk.';else if(t!=='l'&&!D.gpt&&top.length>=4)m='All 4 MBR entries are used. Delete a partition, or use logical drives inside an extended partition.';else if(free<10)m='There is no free space left. Shrink or delete a partition first.';
+if(m)pm={t:m,bad:1};else{hold();const x={id:D.id++,t,s:Math.min(free,t==='e'?200:100),f:t==='e'?'':'NTFS'};D.p.push(x);if(t!=='e')D.sel=x.id}lab()},
+psel(i){S.disk.sel=+i;lab()},pact(){hold();S.disk.p.forEach(x=>x.a=x.id===S.disk.sel?1:0);pm={t:'Only one partition can be active, so any other was unmarked.'};lab()},
+pdel(){hold();S.disk.p=S.disk.p.filter(x=>x.id!==S.disk.sel);S.disk.sel=0;pm={t:'Partition deleted. On a real disk its data would be gone.'};lab()},
+pdelx(){hold();S.disk.p=S.disk.p.filter(x=>x.t!=='e'&&x.t!=='l');if(!S.disk.p.some(x=>x.id===S.disk.sel))S.disk.sel=0;pm={t:'Deleting the extended partition also removes its logical drives.'};lab()},
+pundo(){if(undo.length)S.disk=JSON.parse(undo.pop());pm={};lab()},pclear(){hold();S.disk={gpt:S.disk.gpt,sel:0,id:1,p:[]};lab()},
+bnext(){bt.i++;lab()},breset(){bt.i=-1;lab()},
+media(i){clearInterval(timer);dk.run=0;dk.ssd=+i;dk.m=+i?'A solid-state drive reads any block equally fast, so jumps cost almost nothing.':'A hard disk must move its read head for every jump.';lab()},
+clean(){dk.b=dk.b.map(x=>x==='t'?'':x);dk.m='Temporary files are gone and space is free, but the other files are still in pieces.';lab()},
+mess(){clearInterval(timer);dk.run=0;dk.b=mk();dk.m='New temporary files have appeared and files are in pieces again.';lab()},
+defrag(){if(dk.ssd){dk.m='Windows sent a TRIM command, which tells the drive which blocks are free. The blocks were not moved.';lab();return}
+const g=[...dk.b].sort((a,b)=>(a||'z').localeCompare(b||'z'));let i=0;dk.run=1;dk.m='Moving file pieces together…';
+const st=()=>{let n=0;while(i<g.length&&n<3){if(dk.b[i]!==g[i]){const j=dk.b.indexOf(g[i],i+1);[dk.b[i],dk.b[j]]=[dk.b[j],dk.b[i]];n++}i++}if(i>=g.length){clearInterval(timer);dk.run=0;dk.m='Each file is now in one piece. No space was freed, because nothing was deleted.'}};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){while(dk.run)st();lab()}else{lab();timer=setInterval(()=>{st();if(S.lab==='frag'&&!$('labs').hidden){if(dk.run)document.querySelectorAll('.dg i').forEach((e,k)=>e.className=dk.b[k]?'f'+dk.b[k]:'');else lab()}},45)}},
+tool(i){const x=JOBS[tl.o[tl.i]];if(+i===x[1]){tl.done=1;if(!tl.miss)tl.s++}else{tl.miss=1;tl.last=+i}lab()},toolnext(){tl={...tl,i:tl.i+1,done:0,miss:0};lab()},toolreset(){tl={o:shuf(JOBS.map((_,i)=>i)),i:0,s:0};lab()},
+flip(){flip=!flip;cards()},know(){S.known[deck[S.card]]=1;deck.splice(S.card,1);flip=false;cards()},again(){S.card++;flip=false;cards()},cshuf(){deck=shuf(deck);S.card=0;flip=false;cards()},cardreset(){S.known={};S.card=0;flip=false;mkdeck();cards()},
+q10(){start(shuf(Q.map((_,k)=>k)).slice(0,10))},qall(){start(Q.map((_,k)=>k))},qbad(){start(Object.keys(S.ans).filter(k=>S.ans[k]===0).map(Number))},qmiss(){start(S.run.miss)},qexit(){S.run=null;quiz()},
+ans(i){const r=S.run,k=r.ids[r.i];if(r.pick!==null)return;r.pick=+i;const ok=r.opts[i]===Q[k][2];S.ans[k]=ok?1:0;if(ok)r.ok++;else r.miss.push(k);quiz();$('qn').focus({preventScroll:true})},
+qnext(){S.run.i++;deal();quiz()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.i,b);save()});
+document.addEventListener('input',e=>{const t=e.target,v=t.value;if(t.id==='gs')gloss();
+else if(t.id==='ps')$('pso').textContent=v+' GB';
+else if(t.id==='f-file')t.previousElementSibling.textContent=v+' GB'});
+document.addEventListener('change',e=>{const t=e.target,v=t.value,x=S.disk.p.find(p=>p.id===S.disk.sel);
+if(t.id==='ps'&&x){hold();x.s=+v;lab()}else if(t.id==='pf'&&x){hold();x.f=v;pm={t:`Formatted as ${v}. On a real disk, formatting removes the files.`};lab()}
+else if(t.id==='f-file'){fsS.file=+v;lab()}
+else if(t.id.startsWith('f-')){fsS[t.id.slice(2)]=v;lab()}
+else if(t.id==='b-f'||t.id==='b-m'){bt[t.id.slice(2)]=v;bt.i=-1;lab()}save()});
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
